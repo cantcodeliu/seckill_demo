@@ -62,12 +62,13 @@
 </div>
 </body>
 <script>
-    function getSeckillResult(goodsId){
+    function getSeckillResult(requestId, goodsId){
         g_showLoading();
         $.ajax({
             url:"/seckill/result",
             type:"GET",
             data:{
+                requestId: requestId,
                 goodsId:$("#goodsId").val(),
             },
             success:function(data){
@@ -77,7 +78,7 @@
                         layer.msg("对不起，秒杀失败");
                     }else if(result == 0){//继续轮询
                         setTimeout(function(){
-                            getSeckillResult(goodsId);
+                            getSeckillResult(requestId, goodsId);
                         }, 50);
                     }else{
                         layer.confirm("恭喜你，秒杀成功！查看订单？", {btn:["确定","取消"]},
@@ -107,7 +108,7 @@
             success: function (data) {
                 if (data.code == 0) {
 //                    window.location.href = "/order_detail.htm?orderId=" + data.data.id;
-                    getSeckillResult($("#goodsId").val());
+                    getSeckillResult(data.data, $("#goodsId").val());
                 } else {
                     layer.msg(data.msg);
                 }
@@ -140,6 +141,12 @@
         countDown();
         getDetail();
     });
+
+    window.onpageshow = function(event) {
+        if (event.persisted || (window.performance && window.performance.navigation.type == 2)) {
+            getDetail();
+        }
+    };
 
     function getDetail() {
         var goodsId = g_getQueryString("goodsId");

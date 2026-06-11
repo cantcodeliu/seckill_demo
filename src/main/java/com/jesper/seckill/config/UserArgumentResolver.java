@@ -1,7 +1,7 @@
 package com.jesper.seckill.config;
 
 import com.alibaba.druid.util.StringUtils;
-import com.jesper.seckill.bean.User;
+import com.jesper.seckill.entity.User;
 import com.jesper.seckill.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.MethodParameter;

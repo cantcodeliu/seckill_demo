@@ -1,7 +1,8 @@
 package com.jesper.seckill.service;
 
 import com.alibaba.druid.util.StringUtils;
-import com.jesper.seckill.bean.User;
+import com.jesper.seckill.dto.LoginDto;
+import com.jesper.seckill.entity.User;
 import com.jesper.seckill.exception.GlobalException;
 import com.jesper.seckill.mapper.UserMapper;
 import com.jesper.seckill.redis.RedisService;
@@ -9,7 +10,6 @@ import com.jesper.seckill.redis.UserKey;
 import com.jesper.seckill.result.CodeMsg;
 import com.jesper.seckill.util.MD5Util;
 import com.jesper.seckill.util.UUIDUtil;
-import com.jesper.seckill.vo.LoginVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -66,12 +66,12 @@ public class UserService {
         return true;
     }
 
-    public String login(HttpServletResponse response, LoginVo loginVo) {
-        if (loginVo == null) {
+    public String login(HttpServletResponse response, LoginDto loginDto) {
+        if (loginDto == null) {
             throw new GlobalException(CodeMsg.SERVER_ERROR);
         }
-        String mobile = loginVo.getMobile();
-        String formPass = loginVo.getPassword();
+        String mobile = loginDto.getMobile();
+        String formPass = loginDto.getPassword();
         //判断手机号是否存在
         User user = getById(Long.parseLong(mobile));
         if (user == null) {

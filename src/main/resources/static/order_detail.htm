@@ -71,13 +71,30 @@
             status = "未支付"
         }else if(order.status == 1){
             status = "待发货";
+        }else if(order.status == 6){
+            status = "已关闭";
         }
         $("#orderStatus").text(status);
+        if(order.status == 0){
+            $("#payButton").show().prop("disabled", false);
+        }else{
+            $("#payButton").hide();
+        }
     }
 
     $(function(){
+        $("#payButton").hide();
         getOrderDetail();
+        $("#payButton").click(function(){
+            payOrder();
+        });
     })
+
+    window.onpageshow = function(event) {
+        if (event.persisted || (window.performance && window.performance.navigation.type == 2)) {
+            window.location.reload();
+        }
+    };
 
     function getOrderDetail(){
         var orderId = g_getQueryString("orderId");
@@ -90,6 +107,28 @@
             success:function(data){
                 if(data.code == 0){
                     render(data.data);
+                }else{
+                    layer.msg(data.msg);
+                }
+            },
+            error:function(){
+                layer.msg("客户端请求有误");
+            }
+        });
+    }
+
+    function payOrder(){
+        var orderId = g_getQueryString("orderId");
+        g_showLoading();
+        $.ajax({
+            url:"/order/pay",
+            type:"POST",
+            data:{
+                orderId:orderId
+            },
+            success:function(data){
+                if(data.code == 0){
+                    window.location.href="/pay_success.htm?orderId="+orderId;
                 }else{
                     layer.msg(data.msg);
                 }

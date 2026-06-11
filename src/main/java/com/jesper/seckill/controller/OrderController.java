@@ -1,19 +1,20 @@
 package com.jesper.seckill.controller;
 
-import com.jesper.seckill.bean.OrderInfo;
-import com.jesper.seckill.bean.User;
-import com.jesper.seckill.redis.RedisService;
+import com.jesper.seckill.dto.GoodsDto;
+import com.jesper.seckill.entity.OrderInfo;
+import com.jesper.seckill.entity.User;
 import com.jesper.seckill.result.CodeMsg;
 import com.jesper.seckill.result.Result;
 import com.jesper.seckill.service.GoodsService;
 import com.jesper.seckill.service.OrderService;
-import com.jesper.seckill.service.UserService;
 import com.jesper.seckill.vo.GoodsVo;
+import com.jesper.seckill.vo.OrderVo;
 import com.jesper.seckill.vo.OrderDetailVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -23,12 +24,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Controller
 @RequestMapping("/order")
 public class OrderController {
-
-    @Autowired
-    UserService userService;
-
-    @Autowired
-    RedisService redisService;
 
     @Autowired
     OrderService orderService;
@@ -48,11 +43,29 @@ public class OrderController {
             return Result.error(CodeMsg.ORDER_NOT_EXIST);
         }
         long goodsId = order.getGoodsId();
-        GoodsVo goods = goodsService.getGoodsVoByGoodsId(goodsId);
+        GoodsDto goodsDto = goodsService.getGoodsDtoByGoodsId(goodsId);
+        GoodsVo goods = GoodsVo.fromDto(goodsDto);
         OrderDetailVo vo = new OrderDetailVo();
-        vo.setOrder(order);
+        vo.setOrder(OrderVo.fromEntity(order));
         vo.setGoods(goods);
         return Result.success(vo);
+    }
+
+    @RequestMapping(value = "/pay", method = RequestMethod.POST)
+    @ResponseBody
+    public Result<OrderVo> pay(User user, @RequestParam("orderId") long orderId) {
+        if(user == null) {
+            return Result.error(CodeMsg.SESSION_ERROR);
+        }
+        try {
+            OrderInfo order = orderService.payOrder(user, orderId);
+            if (order == null) {
+                return Result.error(CodeMsg.ORDER_PAY_FAIL);
+            }
+            return Result.success(OrderVo.fromEntity(order));
+        } catch (Exception e) {
+            return Result.error(CodeMsg.ORDER_PAY_FAIL);
+        }
     }
 
 }

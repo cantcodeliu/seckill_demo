@@ -1,10 +1,8 @@
 package com.jesper.seckill.controller;
 
-import com.jesper.seckill.bean.User;
-import com.jesper.seckill.redis.RedisService;
+import com.jesper.seckill.entity.User;
 import com.jesper.seckill.result.Result;
-import com.jesper.seckill.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.jesper.seckill.vo.UserVo;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,15 +15,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @RequestMapping("/user")
 public class UserController {
 
-    @Autowired
-    UserService userService;
-
-    @Autowired
-    RedisService redisService;
-
     @RequestMapping("/info")
     @ResponseBody
-    public Result<User> info(Model model, User user) {
-        return Result.success(user);
+    public Result<UserVo> info(Model model, User user) {
+        return Result.success(UserVo.fromEntity(user));
     }
 }

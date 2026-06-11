@@ -1,6 +1,6 @@
 package com.jesper.seckill.mapper;
 
-import com.jesper.seckill.bean.User;
+import com.jesper.seckill.entity.User;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;

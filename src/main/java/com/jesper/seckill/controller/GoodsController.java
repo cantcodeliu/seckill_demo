@@ -1,14 +1,12 @@
 package com.jesper.seckill.controller;
 
-import com.alibaba.druid.util.StringUtils;
-import com.jesper.seckill.bean.User;
-import com.jesper.seckill.redis.GoodsKey;
-import com.jesper.seckill.redis.RedisService;
+import com.jesper.seckill.dto.GoodsDto;
+import com.jesper.seckill.entity.User;
 import com.jesper.seckill.result.Result;
 import com.jesper.seckill.service.GoodsService;
-import com.jesper.seckill.service.UserService;
 import com.jesper.seckill.vo.GoodsDetailVo;
 import com.jesper.seckill.vo.GoodsVo;
+import com.jesper.seckill.vo.UserVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -31,12 +29,6 @@ import java.util.List;
 public class GoodsController {
 
     @Autowired
-    UserService userService;
-
-    @Autowired
-    RedisService redisService;
-
-    @Autowired
     GoodsService goodsService;
 
     @Autowired
@@ -54,44 +46,34 @@ public class GoodsController {
     @ResponseBody
     public String list(HttpServletRequest request, HttpServletResponse response, Model model, User user) {
 
-        //取缓存
-        String html = redisService.get(GoodsKey.getGoodsList, "", String.class);
-        if (!StringUtils.isEmpty(html)) {
-            return html;
-        }
-        List<GoodsVo> goodsList = goodsService.listGoodsVo();
-        model.addAttribute("user", user);
+        //Controller只负责把Service返回的DTO转换成页面数据并渲染，不再直接读写Redis
+        List<GoodsDto> goodsDtoList = goodsService.listGoodsDtoWithCurrentStock();
+        List<GoodsVo> goodsList = GoodsVo.fromDtoList(goodsDtoList);
+        model.addAttribute("user", UserVo.fromEntity(user));
         model.addAttribute("goodsList", goodsList);
 
         //手动渲染
         SpringWebContext ctx = new SpringWebContext(request, response,
                 request.getServletContext(), request.getLocale(), model.asMap(), applicationContext);
-        html = thymeleafViewResolver.getTemplateEngine().process("goods_list", ctx);
+        String html = thymeleafViewResolver.getTemplateEngine().process("goods_list", ctx);
 
-        if (!StringUtils.isEmpty(html)) {
-            redisService.set(GoodsKey.getGoodsList, "", html);
-        }
         //结果输出
         return html;
     }
 
 
     /**
+     *
      * 商品详情页面
      */
     @RequestMapping(value = "/to_detail2/{goodsId}", produces = "text/html")
     @ResponseBody
     public String detail2(HttpServletRequest request, HttpServletResponse response, Model model, User user, @PathVariable("goodsId") long goodsId) {
-        model.addAttribute("user", user);
+        model.addAttribute("user", UserVo.fromEntity(user));
 
-        //取缓存
-        String html = redisService.get(GoodsKey.getGoodsDetail, "" + goodsId, String.class);
-        if (!StringUtils.isEmpty(html)) {
-            return html;
-        }
-
-        //根据id查询商品详情
-        GoodsVo goods = goodsService.getGoodsVoByGoodsId(goodsId);
+        //DTO缓存逻辑已经下沉到GoodsService，这里只负责渲染详情页
+        GoodsDto goodsDto = goodsService.getGoodsDtoByGoodsIdWithCurrentStock(goodsId);
+        GoodsVo goods = GoodsVo.fromDto(goodsDto);
         model.addAttribute("goods", goods);
 
         long startTime = goods.getStartDate().getTime();
@@ -117,10 +99,7 @@ public class GoodsController {
         //手动渲染
         SpringWebContext ctx = new SpringWebContext(request, response,
                 request.getServletContext(), request.getLocale(), model.asMap(), applicationContext);
-        html = thymeleafViewResolver.getTemplateEngine().process("goods_detail", ctx);
-        if (!StringUtils.isEmpty(html)) {
-            redisService.set(GoodsKey.getGoodsDetail, "" + goodsId, html);
-        }
+        String html = thymeleafViewResolver.getTemplateEngine().process("goods_detail", ctx);
         return html;
     }
 
@@ -131,8 +110,9 @@ public class GoodsController {
     @ResponseBody
     public Result<GoodsDetailVo> detail(HttpServletRequest request, HttpServletResponse response, Model model, User user, @PathVariable("goodsId") long goodsId) {
 
-        //根据id查询商品详情
-        GoodsVo goods = goodsService.getGoodsVoByGoodsId(goodsId);
+        //根据id查询商品详情DTO，缓存读取和查库逻辑统一放在GoodsService中
+        GoodsDto goodsDto = goodsService.getGoodsDtoByGoodsIdWithCurrentStock(goodsId);
+        GoodsVo goods = GoodsVo.fromDto(goodsDto);
         model.addAttribute("goods", goods);
 
         long startTime = goods.getStartDate().getTime();
@@ -154,7 +134,7 @@ public class GoodsController {
         }
         GoodsDetailVo vo = new GoodsDetailVo();
         vo.setGoods(goods);
-        vo.setUser(user);
+        vo.setUser(UserVo.fromEntity(user));
         vo.setRemainSeconds(remainSeconds);
         vo.setSeckillStatus(seckillStatus);
 

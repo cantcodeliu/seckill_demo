@@ -16,7 +16,7 @@ import java.util.List;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import com.jesper.seckill.bean.User;
+import com.jesper.seckill.entity.User;
 
 public class UserUtil {
 	

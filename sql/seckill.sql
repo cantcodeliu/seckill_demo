@@ -67,14 +67,15 @@ CREATE TABLE `sk_order` (
   `user_id` bigint(20) DEFAULT NULL,
   `order_id` bigint(20) DEFAULT NULL,
   `goods_id` bigint(20) DEFAULT NULL,
+  `request_id` varchar(64) NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `u_uid_gid` (`user_id`,`goods_id`) USING BTREE
+  UNIQUE KEY `u_request_id` (`request_id`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8;
 
 -- ----------------------------
 -- Records of sk_order
 -- ----------------------------
-INSERT INTO `sk_order` VALUES ('10', '18718185897', '1', '1');
+INSERT INTO `sk_order` VALUES ('10', '18718185897', '1', '1', 'sample-request-id');
 
 -- ----------------------------
 -- Table structure for sk_order_info
@@ -89,7 +90,7 @@ CREATE TABLE `sk_order_info` (
   `goods_count` int(11) DEFAULT NULL,
   `goods_price` decimal(10,2) DEFAULT NULL,
   `order_channel` tinyint(4) DEFAULT NULL COMMENT '订单渠道，1在线，2android，3ios',
-  `status` tinyint(4) DEFAULT NULL COMMENT '订单状态，0新建未支付，1已支付，2已发货，3已收货，4已退款，5已完成',
+  `status` tinyint(4) DEFAULT NULL COMMENT '订单状态，0新建未支付，1已支付，2已发货，3已收货，4已退款，5已完成，6已关闭',
   `create_date` datetime DEFAULT NULL,
   `pay_date` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)

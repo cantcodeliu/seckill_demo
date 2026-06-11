@@ -1,8 +1,8 @@
 package com.jesper.seckill.controller;
 
+import com.jesper.seckill.dto.LoginDto;
 import com.jesper.seckill.result.Result;
 import com.jesper.seckill.service.UserService;
-import com.jesper.seckill.vo.LoginVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,9 +34,9 @@ public class LoginController {
 
     @RequestMapping("/do_login")
     @ResponseBody
-    public Result<String> doLogin(HttpServletResponse response, @Valid LoginVo loginVo) {//加入JSR303参数校验
-        log.info(loginVo.toString());
-        String token = userService.login(response, loginVo);
+    public Result<String> doLogin(HttpServletResponse response, @Valid LoginDto loginDto) {//加入JSR303参数校验
+        log.info(loginDto.toString());
+        String token = userService.login(response, loginDto);
         return Result.success(token);
     }
 

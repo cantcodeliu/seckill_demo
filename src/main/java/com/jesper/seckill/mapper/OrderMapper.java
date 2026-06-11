@@ -1,7 +1,7 @@
 package com.jesper.seckill.mapper;
 
-import com.jesper.seckill.bean.OrderInfo;
-import com.jesper.seckill.bean.SeckillOrder;
+import com.jesper.seckill.entity.OrderInfo;
+import com.jesper.seckill.entity.SeckillOrder;
 import org.apache.ibatis.annotations.*;
 
 /**
@@ -11,8 +11,8 @@ import org.apache.ibatis.annotations.*;
 public interface OrderMapper {
 
 
-    @Select("select * from sk_order where user_id = #{userId} and goods_id = #{goodsId}")
-    public SeckillOrder getOrderByUserIdGoodsId(@Param("userId") long userId, @Param("goodsId") long goodsId);
+    @Select("select * from sk_order where request_id = #{requestId}")
+    public SeckillOrder getOrderByRequestId(@Param("requestId") String requestId);
 
 
     /**
@@ -26,8 +26,14 @@ public interface OrderMapper {
     public long insert(OrderInfo orderInfo);
 
 
-    @Insert("insert into sk_order (user_id, goods_id, order_id)values(#{userId}, #{goodsId}, #{orderId})")
+    @Insert("insert into sk_order (user_id, goods_id, order_id, request_id)values(#{userId}, #{goodsId}, #{orderId}, #{requestId})")
     public int insertSeckillOrder(SeckillOrder order);
+
+    @Update("update sk_order_info set status = 1, pay_date = #{payDate} where id = #{orderId} and user_id = #{userId} and status = 0")
+    public int payOrder(@Param("orderId") long orderId, @Param("userId") long userId, @Param("payDate") java.util.Date payDate);
+
+    @Update("update sk_order_info set status = 6 where id = #{orderId} and status = 0")
+    public int closeUnpaidOrder(@Param("orderId") long orderId);
 
     @Select("select * from sk_order_info where id = #{orderId}")
     public OrderInfo getOrderById(@Param("orderId")long orderId);

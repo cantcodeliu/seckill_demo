@@ -1,0 +1,28 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <title>支付成功</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <script type="text/javascript" src="/js/jquery.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="/bootstrap/css/bootstrap.min.css" />
+    <script type="text/javascript" src="/bootstrap/js/bootstrap.min.js"></script>
+    <script type="text/javascript" src="/js/common.js"></script>
+</head>
+<body>
+<div class="panel panel-default">
+    <div class="panel-heading">支付成功</div>
+    <div class="panel-body">
+        <p>订单已支付成功。</p>
+        <button class="btn btn-primary" id="backButton">返回订单详情</button>
+    </div>
+</div>
+</body>
+</html>
+<script>
+    $(function(){
+        $("#backButton").click(function(){
+            var orderId = g_getQueryString("orderId");
+            window.location.replace("/order_detail.htm?orderId=" + orderId + "&t=" + new Date().getTime());
+        });
+    });
+</script>

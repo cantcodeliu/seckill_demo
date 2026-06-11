@@ -1,16 +1,13 @@
 package com.jesper.seckill.rabbitmq;
 
-import com.jesper.seckill.bean.SeckillOrder;
-import com.jesper.seckill.bean.User;
-import com.jesper.seckill.redis.RedisService;
-import com.jesper.seckill.service.GoodsService;
-import com.jesper.seckill.service.OrderService;
+import com.jesper.seckill.entity.User;
 import com.jesper.seckill.service.SeckillService;
-import com.jesper.seckill.vo.GoodsVo;
+import com.jesper.seckill.util.BeanUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 /**
@@ -23,38 +20,36 @@ public class MQReceiver {
 
 
     @Autowired
-    RedisService redisService;
-
-    @Autowired
-    GoodsService goodsService;
-
-    @Autowired
-    OrderService orderService;
-
-    @Autowired
     SeckillService seckillService;
 
     @RabbitListener(queues=MQConfig.QUEUE)
     public void receive(String message){
         log.info("receive message:"+message);
-        SeckillMessage m = RedisService.stringToBean(message, SeckillMessage.class);
+        SeckillMessage m = BeanUtil.stringToBean(message, SeckillMessage.class);
+        if (m == null || m.getUser() == null || m.getRequestId() == null) {
+            return;
+        }
         User user = m.getUser();
         long goodsId = m.getGoodsId();
-
-        GoodsVo goodsVo = goodsService.getGoodsVoByGoodsId(goodsId);
-        int stock = goodsVo.getStockCount();
-        if(stock <= 0){
-            return;
-        }
-
-        //判断重复秒杀
-        SeckillOrder order = orderService.getOrderByUserIdGoodsId(user.getId(), goodsId);
-        if(order != null) {
-            return;
-        }
+        String requestId = m.getRequestId();
 
         //减库存 下订单 写入秒杀订单
-        seckillService.seckill(user, goodsVo);
+        try {
+            seckillService.seckill(user, goodsId, requestId);
+        } catch (DuplicateKeyException e) {
+            log.info("duplicate seckill message, requestId:{}", requestId);
+        }
+    }
+
+    @RabbitListener(queues=MQConfig.ORDER_TIMEOUT_QUEUE)
+    public void receiveOrderTimeout(String message){
+        log.info("receive order timeout message:"+message);
+        OrderTimeoutMessage m = BeanUtil.stringToBean(message, OrderTimeoutMessage.class);
+        if (m == null || m.getOrderId() == null || m.getGoodsId() == null) {
+            return;
+        }
+
+        seckillService.closeTimeoutOrder(m.getOrderId(), m.getGoodsId());
     }
 
     @RabbitListener(queues = MQConfig.TOPIC_QUEUE1)

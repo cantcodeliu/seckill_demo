@@ -6,7 +6,8 @@ public class GoodsKey extends BasePrefix {
         super(expireSeconds, prefix);
     }
 
-    public static GoodsKey getGoodsList = new GoodsKey(60, "gl");
-    public static GoodsKey getGoodsDetail = new GoodsKey(60, "gd");
+    //这里缓存的是GoodsDto数据，不再缓存Controller渲染后的HTML
+    public static GoodsKey getGoodsList = new GoodsKey(60, "gdl");
+    public static GoodsKey getGoodsDetail = new GoodsKey(60, "gdd");
     public static GoodsKey getGoodsStock = new GoodsKey(0, "gs");
 }

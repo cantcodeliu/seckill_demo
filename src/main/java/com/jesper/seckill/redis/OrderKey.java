@@ -9,4 +9,5 @@ public class OrderKey extends BasePrefix {
         super(prefix);
     }
     public static OrderKey getSeckillOrderByUidGid = new OrderKey("seckill");
+    public static OrderKey getSeckillOrderByRequestId = new OrderKey("seckill_request");
 }

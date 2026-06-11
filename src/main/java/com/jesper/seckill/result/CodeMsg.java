@@ -23,9 +23,11 @@ public class CodeMsg {
 
     //订单模块 5004XX
     public static CodeMsg ORDER_NOT_EXIST = new CodeMsg(500400, "订单不存在");
+    public static CodeMsg ORDER_PAY_FAIL = new CodeMsg(500401, "订单支付失败");
 
     //秒杀模块 5005XX
     public static CodeMsg SECKILL_OVER = new CodeMsg(500500, "商品已经秒杀完毕");
+    public static CodeMsg SECKILL_NOT_EXIST = new CodeMsg(500500, "不存在该秒杀商品");
     public static CodeMsg REPEATE_SECKILL = new CodeMsg(500501, "不能重复秒杀");
 
     private CodeMsg() {
